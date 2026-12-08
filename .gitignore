@@ -1,0 +1,33 @@
+# Dependencies & Build Outputs
+node_modules/
+dist/
+build/
+.vite/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+.env.release
+jenkins/agent.env
+
+# Logs & OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Test & Coverage Artifacts
+coverage/
+playwright-report/
+test-results/
+blob-report/
+reports/
+*.tsbuildinfo
+.venv/
+__pycache__/
+.pytest_cache/
+.coverage
+
+# Local DB data if any
+mysql-data/

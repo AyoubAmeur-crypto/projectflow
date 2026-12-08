@@ -1,0 +1,31 @@
+name: projectflow-jenkins
+services:
+  controller:
+    build:
+      context: .
+      target: controller
+    ports:
+      - '127.0.0.1:8081:8080'
+    volumes:
+      - jenkins-home:/var/jenkins_home
+    restart: unless-stopped
+  agent:
+    profiles: [agent]
+    build:
+      context: .
+      target: agent
+    environment:
+      JENKINS_URL: http://controller:8080/
+      JENKINS_AGENT_NAME: projectflow-linux
+      JENKINS_AGENT_WORKDIR: /home/jenkins/agent
+      JENKINS_WEB_SOCKET: 'true'
+      JENKINS_SECRET: ${JENKINS_AGENT_SECRET:-}
+    group_add:
+      - "${DOCKER_SOCKET_GID:-0}"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - controller
+    restart: unless-stopped
+volumes:
+  jenkins-home:

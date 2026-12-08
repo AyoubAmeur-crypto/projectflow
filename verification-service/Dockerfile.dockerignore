@@ -1,0 +1,8 @@
+**
+!verification-service/
+!verification-service/app.py
+!verification-service/requirements.txt
+!verification-service/services/
+verification-service/services/__pycache__/
+!database/
+!database/init.sql
