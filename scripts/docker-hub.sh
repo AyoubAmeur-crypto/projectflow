@@ -24,6 +24,6 @@ done 2>&1 | tee "reports/docker-hub-$REGISTRY_ACTION.txt"
 if [[ "$REGISTRY_ACTION" == pull ]]; then
   docker pull mysql:8.0
   for component in frontend backend verifier; do
-    docker image inspect --format '{{join .RepoDigests ", "}}' "$DOCKERHUB_NAMESPACE/projectflow-$component:$IMAGE_TAG"
+    docker image inspect --format '{{json .RepoDigests}}' "$DOCKERHUB_NAMESPACE/projectflow-$component:$IMAGE_TAG"
   done > reports/images-pulled.txt
 fi

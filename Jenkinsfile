@@ -120,7 +120,7 @@ pipeline {
                     docker build -t "$DOCKERHUB_NAMESPACE/projectflow-backend:$IMAGE_TAG" backend
                     docker build -f verification-service/Dockerfile -t "$DOCKERHUB_NAMESPACE/projectflow-verifier:$IMAGE_TAG" .
                     for image in frontend backend verifier; do
-                        docker image inspect --format '{{.Id}} {{join .RepoTags ", "}}' "$DOCKERHUB_NAMESPACE/projectflow-$image:$IMAGE_TAG"
+                        docker image inspect --format '{{.Id}} {{json .RepoTags}}' "$DOCKERHUB_NAMESPACE/projectflow-$image:$IMAGE_TAG"
                     done > reports/images-built.txt
                 '''
             }
