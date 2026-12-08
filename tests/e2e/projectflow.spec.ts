@@ -19,6 +19,7 @@ test.describe('ProjectFlow E2E against Docker Compose stack', () => {
     await expect(page.getByTestId('column-count-TODO')).toHaveText('3');
     await expect(page.getByTestId('column-count-IN_PROGRESS')).toHaveText('2');
     await expect(page.getByTestId('column-count-DONE')).toHaveText('2');
+    await expect(page.getByRole('button', { name: 'Switch active workspace demo profile' })).toHaveCount(0);
 
     // Verify all rendered images loaded properly
     const imageCheck = await page.evaluate(() => {
@@ -35,6 +36,14 @@ test.describe('ProjectFlow E2E against Docker Compose stack', () => {
     }
 
     await page.screenshot({ path: '../../docs/screenshots/app-desktop.png', fullPage: false });
+
+    await page.setViewportSize({ width: 1536, height: 690 });
+    const progressColumn = page.getByTestId('kanban-column-IN_PROGRESS');
+    const columnTop = await progressColumn.evaluate((element) => element.getBoundingClientRect().top);
+    const secondCardBottom = await progressColumn.locator('article').nth(1)
+      .evaluate((element) => element.getBoundingClientRect().bottom);
+    expect(columnTop).toBeLessThan(215);
+    expect(secondCardBottom).toBeLessThan(690);
 
     // Mobile viewport check
     await page.setViewportSize({ width: 390, height: 844 });
@@ -73,28 +82,77 @@ test.describe('ProjectFlow E2E against Docker Compose stack', () => {
       await expect(page.getByRole('heading', { name: uniqueTitle, exact: true })).toBeVisible();
       await expect(page.getByTestId('column-count-TODO')).toHaveText('4');
 
-      // 2. Pointer drag-and-drop from To Do to Done column + reload verification
+      // Reorder within To Do with the keyboard and verify the saved position.
       const card = page.locator('article', { hasText: uniqueTitle });
+      const dragHandle = card.getByRole('button', { name: `Drag task ${uniqueTitle}` });
+      await dragHandle.press('Space');
+      await dragHandle.press('ArrowUp');
+      const reordered = page.waitForResponse(
+        (response) => response.request().method() === 'PATCH' && response.url().endsWith(`/api/tasks/${taskId}/move`),
+      );
+      await dragHandle.press('Space');
+      expect((await reordered).ok()).toBe(true);
+      await page.reload();
+      const todoCards = page.getByTestId('kanban-column-TODO').locator('article');
+      await expect(todoCards.nth(2)).toContainText(uniqueTitle);
+
+      // 2. Pointer drag-and-drop from To Do to Done column + reload verification
       const doneColumn = page.getByTestId('kanban-column-DONE');
       await card.scrollIntoViewIfNeeded();
-      const cardBox = await card.boundingBox();
+      const handleBox = await dragHandle.boundingBox();
       const doneBox = await doneColumn.boundingBox();
-      if (!cardBox || !doneBox) {
+      const doneCards = doneColumn.locator('article[data-testid]');
+      const firstDoneCard = doneCards.nth(0);
+      const secondDoneCard = doneCards.nth(1);
+      const firstTarget = (await firstDoneCard.getAttribute('data-testid'))?.replace('task-card-', 'task-');
+      const secondTarget = (await secondDoneCard.getAttribute('data-testid'))?.replace('task-card-', 'task-');
+      const firstDoneBox = await firstDoneCard.boundingBox();
+      const secondDoneBox = await secondDoneCard.boundingBox();
+      if (!handleBox || !doneBox || !firstDoneBox || !secondDoneBox) {
         throw new Error('Could not locate bounding boxes for drag-and-drop');
       }
 
-      await page.mouse.move(cardBox.x + cardBox.width / 2, cardBox.y + 24);
+      const handleX = handleBox.x + handleBox.width / 2;
+      const handleY = handleBox.y + handleBox.height / 2;
+      await page.mouse.move(handleX, handleY);
       await page.mouse.down();
-      await page.mouse.move(cardBox.x + cardBox.width / 2 + 20, cardBox.y + 24, { steps: 5 });
-      await page.mouse.move(doneBox.x + doneBox.width / 2, doneBox.y + 180, { steps: 15 });
+      await page.mouse.move(handleX + 12, handleY, { steps: 5 });
+      const doneX = doneBox.x + doneBox.width / 2;
+      const preview = doneColumn.getByTestId('drop-preview-DONE');
+      await page.mouse.move(doneX, secondDoneBox.y + secondDoneBox.height * 0.75, { steps: 15 });
+      await expect(preview).toHaveAttribute('data-drop-before', 'column-DONE');
+      await expect(preview).toContainText(uniqueTitle);
+      await expect(doneCards).toHaveCount(2);
+      await page.mouse.move(doneBox.x - 5, secondDoneBox.y);
+      await expect(preview).toHaveCount(0);
+      await page.mouse.move(doneX, firstDoneBox.y + firstDoneBox.height * 0.25);
+      await expect(preview).toHaveAttribute('data-drop-before', firstTarget!);
+      const shiftedSecondBox = await secondDoneCard.boundingBox();
+      expect(shiftedSecondBox!.y).toBeGreaterThan(secondDoneBox.y);
+      await page.mouse.move(doneX, shiftedSecondBox!.y + shiftedSecondBox!.height * 0.25);
+      await expect(preview).toHaveAttribute('data-drop-before', secondTarget!);
+      const previewBox = await preview.boundingBox();
+      await page.mouse.move(doneX, previewBox!.y + previewBox!.height / 2);
+      await expect(preview).toHaveAttribute('data-drop-before', secondTarget!);
+      const previewOffset = await preview.evaluate((element) =>
+        element.getBoundingClientRect().top - element.closest('section')!.getBoundingClientRect().top,
+      );
       await page.mouse.up();
 
       await expect(page.getByTestId('column-count-DONE')).toHaveText('3');
       await expect(page.getByTestId('column-count-TODO')).toHaveText('3');
+      const placedCard = doneCards.nth(1);
+      await expect(placedCard).toContainText(uniqueTitle);
+      await expect.poll(async () => {
+        const placedOffset = await placedCard.evaluate((element) =>
+          element.getBoundingClientRect().top - element.closest('section')!.getBoundingClientRect().top,
+        );
+        return Math.abs(placedOffset - previewOffset);
+      }).toBeLessThanOrEqual(2);
 
       await page.reload();
       await expect(page.getByTestId('column-count-DONE')).toHaveText('3');
-      await expect(doneColumn.getByRole('heading', { name: uniqueTitle, exact: true })).toBeVisible();
+      await expect(doneColumn.locator('article').nth(1)).toContainText(uniqueTitle);
 
       // 3. Keyboard/menu move to On Progress + reload check
       await page.getByRole('button', { name: `Actions for task ${uniqueTitle}`, exact: true }).click();

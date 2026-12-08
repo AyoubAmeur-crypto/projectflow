@@ -40,11 +40,11 @@ export function BoardHeader({
     (filters.priority ? 1 : 0) + (filters.status ? 1 : 0) + (filters.assigneeId ? 1 : 0);
 
   return (
-    <section aria-label="Project board header" className="px-4 pt-[28px] sm:px-8 lg:px-[48px] lg:pt-[38px]">
+    <section aria-label="Project board header" className="px-4 pt-4 sm:px-8 lg:px-[48px] lg:pt-5">
       {/* Title + Invite Row */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-[14px]">
-          <h1 className="text-[32px] font-semibold leading-none tracking-tight text-[#0D062D] sm:text-[42px] xl:text-[46px]">
+          <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-[#0D062D] sm:text-[34px] xl:text-[38px]">
             {project.name}
           </h1>
           <div className="flex items-center gap-[12px]">
@@ -85,13 +85,13 @@ export function BoardHeader({
       </div>
 
       {/* Filter & View Switcher Row */}
-      <div className="mt-[28px] flex flex-wrap items-center justify-between gap-3 lg:mt-[36px]">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 lg:mt-4">
         <div className="flex flex-wrap items-center gap-[12px]">
           {/* Filter button */}
           <button
             type="button"
             onClick={() => setFilterDialogOpen(true)}
-            className={`flex h-[40px] min-w-[122px] items-center justify-between gap-[10px] rounded-[6px] border px-[15px] text-[16px] font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-[#5030E5] ${
+            className={`flex h-9 min-w-[104px] items-center justify-between gap-[10px] rounded-[6px] border px-3 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-[#5030E5] ${
               activeFilterCount > 0
                 ? 'border-[#5030E5] bg-[#5030E5]/10 text-[#5030E5]'
                 : 'border-[#787486] bg-white text-[#787486] hover:bg-[#F5F5F5]'
@@ -109,7 +109,7 @@ export function BoardHeader({
             type="button"
             onClick={onToggleToday}
             aria-pressed={dueDateToday}
-            className={`flex h-[40px] min-w-[122px] items-center justify-between gap-[10px] rounded-[6px] border px-[15px] text-[16px] font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-[#5030E5] ${
+            className={`flex h-9 min-w-[104px] items-center justify-between gap-[10px] rounded-[6px] border px-3 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-[#5030E5] ${
               dueDateToday
                 ? 'border-[#5030E5] bg-[#5030E5]/10 text-[#5030E5]'
                 : 'border-[#787486] bg-white text-[#787486] hover:bg-[#F5F5F5]'
@@ -138,11 +138,11 @@ export function BoardHeader({
         </div>
 
         {/* Share + View Mode Switcher */}
-        <div className="flex items-center gap-[18px]">
+        <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={onCopyLink}
-            className="flex h-[40px] items-center gap-[8px] rounded-[6px] border border-[#787486] bg-white px-[15px] text-[16px] font-medium text-[#787486] transition-colors hover:bg-[#F5F5F5] focus:outline-none focus:ring-2 focus:ring-[#5030E5]"
+            className="flex h-9 items-center gap-[8px] rounded-[6px] border border-[#787486] bg-white px-3 text-sm font-medium text-[#787486] transition-colors hover:bg-[#F5F5F5] focus:outline-none focus:ring-2 focus:ring-[#5030E5]"
           >
             <img src={figmaAssets.iconShareUsers} alt="" className="h-[16px] w-[16px]" />
             <span>Share</span>
@@ -156,7 +156,7 @@ export function BoardHeader({
               aria-label="Board view"
               aria-pressed={viewMode === 'board'}
               onClick={() => onChangeViewMode('board')}
-              className={`flex h-[40px] w-[40px] items-center justify-center rounded-[6px] transition-colors focus:outline-none focus:ring-2 focus:ring-[#5030E5] ${
+              className={`flex h-9 w-9 items-center justify-center rounded-[6px] transition-colors focus:outline-none focus:ring-2 focus:ring-[#5030E5] ${
                 viewMode === 'board'
                   ? 'bg-[#5030E5]'
                   : 'border border-transparent bg-[#F5F5F5] hover:border-[#DBDBDB]'
@@ -176,7 +176,7 @@ export function BoardHeader({
               aria-label="List view"
               aria-pressed={viewMode === 'list'}
               onClick={() => onChangeViewMode('list')}
-              className={`flex h-[40px] w-[40px] items-center justify-center rounded-[6px] transition-colors focus:outline-none focus:ring-2 focus:ring-[#5030E5] ${
+              className={`flex h-9 w-9 items-center justify-center rounded-[6px] transition-colors focus:outline-none focus:ring-2 focus:ring-[#5030E5] ${
                 viewMode === 'list'
                   ? 'bg-[#5030E5]'
                   : 'border border-transparent bg-white hover:bg-[#F5F5F5]'

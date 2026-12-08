@@ -59,6 +59,14 @@ npx playwright test
 
 ## Projet 2 · Jenkins
 
+Pour démarrer la démonstration locale de ProjectFlow et de Jenkins depuis PowerShell, exécuter cette commande à la racine du projet.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-demo.ps1
+```
+
+Le script démarre Nginx, Express, MySQL et le contrôleur Jenkins. Il redémarre l’agent Jenkins s’il est déjà configuré, puis affiche les conteneurs et vérifie les points d’accès. La [configuration initiale de l’agent](docs/CI_CD_GUIDE.md#jenkins-local) est nécessaire sur une nouvelle instance Jenkins.
+
 Le pipeline teste React, Express et le vérificateur Flask, construit trois images puis utilise les images publiées pour le déploiement. Le contrôleur Jenkins écoute sur le port 8081 et la pile de déploiement utilise le port 8082 par défaut.
 
 - [Installation, pipeline et rollback](docs/CI_CD_GUIDE.md)

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  CollisionDetection,
   DndContext,
   DragEndEvent,
   DragOverlay,
@@ -7,6 +8,7 @@ import {
   KeyboardSensor,
   PointerSensor,
   closestCorners,
+  pointerWithin,
   useSensor,
   useSensors,
 } from '@dnd-kit/core';
@@ -31,6 +33,43 @@ const COLUMNS: Array<{ status: TaskStatus; title: string; dotColor: string; rule
   { status: 'IN_PROGRESS', title: 'On Progress', dotColor: '#FFA500', ruleColor: '#FFA500' },
   { status: 'DONE', title: 'Done', dotColor: '#76A5EA', ruleColor: '#8BC48A' },
 ];
+
+const detectDrop: CollisionDetection = (args) => {
+  if (!args.pointerCoordinates) return closestCorners(args);
+
+  const hits = pointerWithin(args);
+  const dataFor = (id: (typeof hits)[number]['id']) =>
+    args.droppableContainers.find((container) => container.id === id)?.data.current;
+  const column = hits.find(({ id }) => dataFor(id)?.type === 'column');
+  if (!column) return [];
+
+  const targetStatus = dataFor(column.id)?.status;
+  if (targetStatus === args.active.data.current?.task?.status) {
+    const card = hits.find(({ id }) => dataFor(id)?.task?.status === targetStatus);
+    return [card ?? column];
+  }
+
+  // The preview reserves space, so keep its slot while the pointer is inside it.
+  const pointerY = args.pointerCoordinates.y;
+  const preview = args.droppableContainers
+    .find(({ id }) => id === column.id)?.node.current
+    ?.querySelector<HTMLElement>('[data-drop-before]');
+  const previewRect = preview?.getBoundingClientRect();
+  const previewTarget = preview?.dataset.dropBefore;
+  if (previewTarget && previewRect && pointerY >= previewRect.top && pointerY < previewRect.bottom) {
+    return [{ id: previewTarget }];
+  }
+
+  // Read the current card positions because the preview pushes later cards down.
+  const nextCard = args.droppableContainers
+    .filter((container) => container.data.current?.task?.status === targetStatus)
+    .sort((a, b) => a.data.current?.task.position - b.data.current?.task.position)
+    .find(({ node }) => {
+      const rect = node.current?.getBoundingClientRect();
+      return rect && pointerY < rect.top + rect.height / 2;
+    });
+  return nextCard ? [{ id: nextCard.id }] : [column];
+};
 
 export function KanbanBoard({
   tasks,
@@ -69,7 +108,7 @@ export function KanbanBoard({
   const handleDragEnd = (event: DragEndEvent) => {
     setActiveTask(null);
     const { active, over } = event;
-    if (!over || dragDisabled) return;
+    if (!over || active.id === over.id || dragDisabled) return;
 
     const draggedTask = active.data.current?.task as Task | undefined;
     if (!draggedTask) return;
@@ -85,9 +124,8 @@ export function KanbanBoard({
     } else if (overData?.type === 'task') {
       const overTask = overData.task as Task;
       targetStatus = overTask.status;
-      const colTasks = grouped[targetStatus].filter((t) => t.id !== draggedTask.id);
-      const overIndex = colTasks.findIndex((t) => t.id === overTask.id);
-      targetPosition = overIndex >= 0 ? overIndex : colTasks.length;
+      targetPosition = grouped[targetStatus].findIndex((t) => t.id === overTask.id);
+      if (targetPosition < 0) return;
     } else {
       return;
     }
@@ -100,7 +138,7 @@ export function KanbanBoard({
   };
 
   return (
-    <div className="px-4 pb-10 pt-[28px] sm:px-8 lg:px-[48px] lg:pt-[36px]">
+    <div className="px-4 pb-5 pt-3 sm:px-8 lg:px-[48px] lg:pt-4">
       {dragDisabled && (
         <p className="mb-4 rounded-[8px] border border-[#5030E5]/20 bg-[#5030E5]/5 px-3 py-2 text-[12px] text-[#5030E5]">
           Drag-and-drop reordering is paused while search or filters are active so column positions
@@ -111,12 +149,12 @@ export function KanbanBoard({
 
       <DndContext
         sensors={sensors}
-        collisionDetection={closestCorners}
+        collisionDetection={detectDrop}
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
         onDragCancel={() => setActiveTask(null)}
       >
-        <div className="board-scroll flex gap-[15px] overflow-x-auto pb-2 lg:grid lg:grid-cols-3 lg:overflow-visible">
+        <div className="board-scroll flex gap-3 overflow-x-auto p-0.5 pb-3">
           {COLUMNS.map((col) => (
             <KanbanColumn
               key={col.status}
@@ -135,7 +173,7 @@ export function KanbanBoard({
           ))}
         </div>
 
-        <DragOverlay>
+        <DragOverlay dropAnimation={null}>
           {activeTask ? (
             <TaskCard
               task={activeTask}

@@ -42,3 +42,18 @@ See [DevOps verification](docs/DEVOPS_TESTS.md) for commands, observed outputs, 
 - Built all three app images with `docker build` and pushed two test tags to a loopback registry. `bash scripts/deploy.sh` pulled registry images and started four healthy containers. Playwright passed 3 scenarios against port 8082. The original app returned HTTP 200 on port 8080.
 - `bash scripts/deploy.sh ci-validation-2` replaced the app containers while preserving the MySQL marker project. Rolling back to `ci-validation-1` preserved the same record. The smoke test returned 1 when Nginx was stopped and returned 0 after it restarted. The marker was then removed.
 - Initialized Git locally. GitHub SCM and Docker Hub publication and pull remain pending repository and credential configuration. [French setup guide](docs/CI_CD_GUIDE.md) · [Traceability and observed outputs](docs/ACADEMIC_REQUIREMENTS.md).
+
+## Compact board update (2026-12-08)
+
+- Removed the header profile dropdown, compacted the columns and cards, and added dedicated dnd-kit handles. Comment authors remain selectable in task details.
+- `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd test` passed for the frontend. `docker compose up -d --build --no-deps --wait frontend` rebuilt the local frontend on 8080.
+- Ran `node node_modules/playwright/cli.js test` in `tests/e2e` with `E2E_BASE_URL=http://localhost:8083` on an isolated seeded stack. All 3 tests passed in 9.7 s, including keyboard reordering and pointer moves across columns after reload. Refreshed desktop and mobile screenshots.
+- Cross-column drops now target the column and append at its visible insertion marker. The updated Playwright test verifies that the marker clears in the gap and that the moved task stays last after reload. All 3 tests passed in 10.4 s on the isolated stack, and the frontend build and lint passed.
+- Updated cross-column placement to follow the insertion marker at the first, middle, or last position. Frontend lint and the Compose rebuild passed. All 3 Chromium tests passed in 12.2 s on the isolated stack. The drag scenario verified the top, middle, and bottom markers and checked that the middle placement survived a reload.
+- Replaced the cross-column line with a full card preview that reserves the destination slot during the drag. Frontend lint and the Docker build passed. All 3 Playwright tests passed in 12.7 s on the isolated stack, including preview placement, actual card position, and persistence after reload.
+- Reduced header, toolbar, sidebar, and card heights. The frontend Docker build, lint, and 2 unit tests passed. All 3 Playwright tests passed in 11.6 s, including the 1536 × 690 viewport check and the drag preview placement regression.
+
+## Presentation startup (2026-12-08)
+
+- Ran `powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Users\hamza\Desktop\Ayoub TP\Projet2\scripts\start-demo.ps1"` from outside the repository. Exit code 0. The three application containers were healthy, ProjectFlow confirmed its MySQL connection, and Jenkins was available on 8081 with the dedicated agent connected by WebSocket.
+- Verified that Jenkins build `ProjectFlow #6` ended with `Finished: SUCCESS` and `ProjectFlow deployment verified.` The release health endpoint on port 8082 returned HTTP 200. Port 8080 serves the current local workspace.

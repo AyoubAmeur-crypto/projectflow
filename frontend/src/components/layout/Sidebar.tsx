@@ -60,7 +60,7 @@ export function Sidebar({
       )}
     >
       {/* Brand header */}
-      <div className="flex h-[88px] shrink-0 items-center justify-between border-b border-[#DBDBDB] px-[22px]">
+      <div className="flex h-14 shrink-0 items-center justify-between border-b border-[#DBDBDB] px-[22px]">
         <button
           type="button"
           onClick={() => {
@@ -112,8 +112,8 @@ export function Sidebar({
       </div>
 
       {/* Main navigation + Projects scrollable body */}
-      <div className="flex flex-1 flex-col overflow-y-auto px-[12px] py-[22px]">
-        <nav aria-label="Primary links" className="space-y-[10px] px-[10px]">
+      <div className="flex flex-1 flex-col overflow-y-auto px-3 py-3">
+        <nav aria-label="Primary links" className="space-y-1 px-2.5">
           {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}
@@ -122,7 +122,7 @@ export function Sidebar({
               title={collapsed ? item.label : undefined}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-[14px] rounded-[6px] px-[6px] py-[7px] text-[16px] font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-[#5030E5]',
+                  'flex items-center gap-3 rounded-[6px] px-2 py-1.5 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-[#5030E5]',
                   isActive
                     ? 'bg-[rgba(80,48,229,0.08)] text-[#0D062D] font-semibold'
                     : 'text-[#787486] hover:bg-[#F5F5F5] hover:text-[#0D062D]',
@@ -136,7 +136,7 @@ export function Sidebar({
           ))}
         </nav>
 
-        <div className="my-[22px] border-t border-[#DBDBDB]" />
+        <div className="my-3 border-t border-[#DBDBDB]" />
 
         {/* My Projects */}
         <div>
@@ -162,7 +162,7 @@ export function Sidebar({
             </button>
           </div>
 
-          <ul className="mt-[16px] space-y-[6px]" aria-label="My Projects">
+          <ul className="mt-2.5 space-y-1" aria-label="My Projects">
             {projects.map((project) => {
               const isBoardRoute =
                 location.pathname === '/' || location.pathname.startsWith('/projects/');

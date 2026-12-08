@@ -1,4 +1,5 @@
-import { useDroppable } from '@dnd-kit/core';
+import { Fragment } from 'react';
+import { useDndContext, useDroppable } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { Plus } from 'lucide-react';
 import { figmaAssets } from '../../assets/figma';
@@ -32,11 +33,32 @@ export function KanbanColumn({
   onMoveStatus,
   onDeleteTask,
 }: KanbanColumnProps) {
-  const { setNodeRef, isOver } = useDroppable({
+  const { setNodeRef, isOver, over } = useDroppable({
     id: `column-${status}`,
     data: { type: 'column', status },
+    disabled: dragDisabled,
   });
 
+  const isDropTarget = isOver || over?.data.current?.task?.status === status;
+  const { active } = useDndContext();
+  const draggedTask = active?.data.current?.task as Task | undefined;
+  const preview = draggedTask && draggedTask.status !== status && isDropTarget && over && (
+    <div
+      className="pointer-events-none"
+      data-drop-before={over.id}
+      data-testid={`drop-preview-${status}`}
+    >
+      <TaskCard
+        task={{ ...draggedTask, status }}
+        isOverlay
+        isDropPreview
+        onOpenDetails={onOpenDetails}
+        onEditTask={onEditTask}
+        onMoveStatus={onMoveStatus}
+        onDeleteTask={onDeleteTask}
+      />
+    </div>
+  );
   const sortableIds = tasks.map((t) => `task-${t.id}`);
 
   return (
@@ -44,8 +66,8 @@ export function KanbanColumn({
       ref={setNodeRef}
       aria-label={`${title} column`}
       data-testid={`kanban-column-${status}`}
-      className={`flex min-h-[540px] min-w-[310px] flex-1 flex-col rounded-[16px] bg-[#F5F5F5] p-[20px] transition-colors ${
-        isOver ? 'ring-2 ring-[#5030E5]/40' : ''
+      className={`flex min-h-[320px] w-[min(260px,calc(100vw-3rem))] shrink-0 flex-col rounded-[14px] bg-[#F5F5F5] p-2.5 lg:w-[clamp(220px,24vw,292px)] transition-colors ${
+        isDropTarget ? 'ring-2 ring-inset ring-[#5030E5]/40' : ''
       }`}
     >
       {/* Column Header */}
@@ -89,15 +111,15 @@ export function KanbanColumn({
 
       {/* Colored Rule */}
       <div
-        className="mt-[22px] mb-[24px] h-[3px] w-full rounded-full"
+        className="my-2 h-0.5 w-full rounded-full"
         style={{ backgroundColor: ruleColor }}
       />
 
       {/* Task Stack */}
       <SortableContext items={sortableIds} strategy={verticalListSortingStrategy}>
-        <div className="flex flex-1 flex-col gap-[20px]">
+        <div className="flex flex-1 flex-col gap-2">
           {tasks.length === 0 ? (
-            <div className="flex flex-1 flex-col items-center justify-center rounded-[12px] border border-dashed border-[#DBDBDB] bg-white/50 p-6 text-center">
+            preview || <div className="flex flex-1 flex-col items-center justify-center rounded-[12px] border border-dashed border-[#DBDBDB] bg-white/50 p-6 text-center">
               <p className="text-[13px] font-medium text-[#787486]">No tasks in {title}</p>
               <button
                 type="button"
@@ -109,17 +131,20 @@ export function KanbanColumn({
             </div>
           ) : (
             tasks.map((task) => (
-              <TaskCard
-                key={task.id}
-                task={task}
-                dragDisabled={dragDisabled}
-                onOpenDetails={onOpenDetails}
-                onEditTask={onEditTask}
-                onMoveStatus={onMoveStatus}
-                onDeleteTask={onDeleteTask}
-              />
+              <Fragment key={task.id}>
+                {over?.id === `task-${task.id}` && preview}
+                <TaskCard
+                  task={task}
+                  dragDisabled={dragDisabled}
+                  onOpenDetails={onOpenDetails}
+                  onEditTask={onEditTask}
+                  onMoveStatus={onMoveStatus}
+                  onDeleteTask={onDeleteTask}
+                />
+              </Fragment>
             ))
           )}
+          {tasks.length > 0 && isOver && preview}
         </div>
       </SortableContext>
     </section>

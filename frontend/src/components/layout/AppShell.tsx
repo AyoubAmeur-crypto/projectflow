@@ -65,7 +65,6 @@ export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [dueDateToday, setDueDateToday] = useState(false);
-  const [activeMemberId, setActiveMemberId] = useState<number>(1);
 
   const [projectModalState, setProjectModalState] = useState<
     | { mode: 'closed' }
@@ -79,10 +78,7 @@ export function AppShell() {
     localStorage.setItem(PREF_SIDEBAR_COLLAPSED, String(collapsed));
   }, [collapsed]);
 
-  const activeMember = useMemo(
-    () => members.find((m) => m.id === activeMemberId) ?? members[0] ?? null,
-    [members, activeMemberId],
-  );
+  const activeMember = members.find((member) => member.id === 1) ?? members[0] ?? null;
 
   const handleProjectSubmit = async (values: {
     name: string;
@@ -167,12 +163,6 @@ export function AppShell() {
             onSearchChange={setSearchQuery}
             onOpenMobileMenu={() => setMobileOpen(true)}
             onToggleTodayQuick={() => setDueDateToday((prev) => !prev)}
-            activeMember={activeMember}
-            members={members}
-            onSelectActiveMember={(m) => {
-              setActiveMemberId(m.id);
-              notify(`Switched demo comment author to ${m.name}`, 'info');
-            }}
             onShowDemoNotice={(title, message) => setNoticeDialog({ title, message })}
           />
 
